@@ -19,7 +19,7 @@ _Inazuma_ is a simple website to view manga data from [MyAnimeList](https://myan
    git clone https://github.com/rl404/inazuma
    ```
 
-2. Rename `.env.sample` to `.env` and modify the value according to your setup.
+2. Rename `.env.example` to `.env` and modify the value according to your setup.
 3. Install depedencies.
 
    ```sh
