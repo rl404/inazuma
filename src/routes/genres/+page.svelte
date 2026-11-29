@@ -101,7 +101,7 @@
 				title={genre.name}
 				class="flex aspect-video items-center justify-center border-2 border-black bg-linear-to-r from-white to-orange-50 p-1 text-center lg:p-2"
 			>
-				<span class="line-clamp-2 text-sm lg:text-base">
+				<span class="line-clamp-1 text-xs sm:line-clamp-2 lg:text-base">
 					{genre.name}
 				</span>
 			</a>
@@ -121,7 +121,7 @@
 					title={genre.name}
 					class="flex aspect-video items-center justify-center border-2 border-black bg-linear-to-r from-white to-orange-50 p-1 text-center lg:p-2"
 				>
-					<span class="line-clamp-2 text-sm lg:text-base">
+					<span class="line-clamp-1 text-xs sm:line-clamp-2 lg:text-base">
 						{genre.name}
 					</span>
 				</a>
