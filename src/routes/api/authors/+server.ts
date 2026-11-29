@@ -9,11 +9,14 @@ export type AuthorsResponse = {
 };
 
 export const GET = (async ({ url }) => {
-	const queries = ['name', 'page', 'limit']
-		.map((q) => `${q}=${url.searchParams.get(q) ?? ''}`)
-		.join('&');
+	const queries = new URLSearchParams(
+		['name', 'page', 'limit'].reduce(
+			(acc, curr) => ({ ...acc, [curr]: url.searchParams.get(curr) ?? '' }),
+			{}
+		)
+	);
 
-	const resp = await fetch(`${env.HIBIKI_HOST}/authors?${queries}`);
+	const resp = await fetch(`${env.HIBIKI_HOST}/authors?${queries.toString()}`);
 	const data = await resp.json();
 	return new Response(JSON.stringify(data), {
 		headers: {

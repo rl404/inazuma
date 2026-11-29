@@ -9,25 +9,25 @@ export type MangasResponse = {
 };
 
 export const GET = (async ({ url }) => {
-	const queries = [
-		'mode',
-		'title',
-		'type',
-		'status',
-		'start_date',
-		'end_date',
-		'author_id',
-		'magazine_id',
-		'genre_id',
-		'nsfw',
-		'sort',
-		'page',
-		'limit'
-	]
-		.map((q) => `${q}=${url.searchParams.get(q) ?? ''}`)
-		.join('&');
+	const queries = new URLSearchParams(
+		[
+			'mode',
+			'title',
+			'type',
+			'status',
+			'start_date',
+			'end_date',
+			'author_id',
+			'magazine_id',
+			'genre_id',
+			'nsfw',
+			'sort',
+			'page',
+			'limit'
+		].reduce((acc, curr) => ({ ...acc, [curr]: url.searchParams.get(curr) ?? '' }), {})
+	);
 
-	const resp = await fetch(`${env.HIBIKI_HOST}/manga?${queries}`);
+	const resp = await fetch(`${env.HIBIKI_HOST}/manga?${queries.toString()}`);
 	const data = await resp.json();
 	return new Response(JSON.stringify(data), {
 		headers: {

@@ -41,16 +41,14 @@
 		loading = true;
 		error = '';
 
-		const queries = Object.entries({
-			name: name,
-			page: page,
-			limit: limit
-		})
-			.map((v) => `${v[0]}=${v[1] ?? ''}`)
-			.join('&');
+		const queries = new URLSearchParams({
+			name: name.trim(),
+			page: page.toString(),
+			limit: limit.toString()
+		});
 
 		axios
-			.get(`/api/magazines?${queries}`)
+			.get(`/api/magazines?${queries.toString()}`)
 			.then((resp) => {
 				newData = resp.data.data;
 				total = resp.data.meta.total;
@@ -67,7 +65,8 @@
 
 	const onSearch = () => {
 		page = 1;
-		goto(resolve(`/magazines?name=${name}`));
+		const queries = new URLSearchParams({ name: name });
+		goto(resolve(`/magazines?${queries.toString()}`));
 	};
 </script>
 
