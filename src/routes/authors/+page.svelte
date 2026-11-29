@@ -114,6 +114,9 @@
 
 {#each newPageData.slice(1) as newPage, i (i)}
 	<PortraitPage>
+		<div class="col-span-5">
+			0. Author List ({total.toLocaleString()})
+		</div>
 		<div class="grid grid-cols-5 gap-1">
 			{#each newPage as author (author.id)}
 				<a
