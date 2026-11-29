@@ -5,4 +5,5 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
-    network_mode: host
+    ports:
+      - 4173:4173

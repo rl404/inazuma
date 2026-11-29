@@ -67,8 +67,8 @@
 		loading = true;
 		error = '';
 
-		const queries = Object.entries({
-			title: title,
+		const queries = new URLSearchParams({
+			title: title.trim(),
 			type: type,
 			status: status,
 			start_date: !startDate ? '' : startDate.toISOString().slice(0, 10),
@@ -78,14 +78,12 @@
 			genre_id: genreID,
 			nsfw: nsfw,
 			sort: sort,
-			page: page,
-			limit: limit
-		})
-			.map((v) => `${v[0]}=${v[1] ?? ''}`)
-			.join('&');
+			page: page.toString(),
+			limit: limit.toString()
+		});
 
 		axios
-			.get(`/api/manga?${queries}`)
+			.get(`/api/manga?${queries.toString()}`)
 			.then((resp) => {
 				newData = resp.data.data;
 				total = resp.data.meta.total;
@@ -103,7 +101,7 @@
 	const onSearch = () => {
 		page = 1;
 
-		const queries = Object.entries({
+		const queries = new URLSearchParams({
 			title: title,
 			type: type,
 			status: status,
@@ -114,11 +112,9 @@
 			genre_id: genreID,
 			nsfw: nsfw,
 			sort: sort
-		})
-			.map((v) => `${v[0]}=${v[1] ?? ''}`)
-			.join('&');
+		});
 
-		goto(resolve(`/manga?${queries}`));
+		goto(resolve(`/manga?${queries.toString()}`));
 	};
 </script>
 
@@ -130,7 +126,7 @@
 
 <PortraitPage>
 	<div class="grid grid-cols-5 gap-1">
-		<div class="col-span-5">
+		<div class="col-span-5 text-xs lg:text-base">
 			0. Manga List ({total.toLocaleString()})
 		</div>
 		<div class="col-span-5 flex gap-1">
@@ -171,6 +167,9 @@
 
 {#each newPageData.slice(1) as newPage, i (i)}
 	<PortraitPage>
+		<div class="col-span-5 text-xs lg:text-sm">
+			0. Manga List ({total.toLocaleString()})
+		</div>
 		<div class="grid grid-cols-5 gap-1">
 			{#each newPage as manga (manga.id)}
 				<MangaGrid data={manga} />
@@ -187,4 +186,6 @@
 	<Loading class="size-5" />
 {/if}
 
-<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{#if hasMore}
+	<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{/if}

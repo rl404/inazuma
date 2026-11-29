@@ -41,16 +41,14 @@
 		loading = true;
 		error = '';
 
-		const queries = Object.entries({
-			name: name,
-			page: page,
-			limit: limit
-		})
-			.map((v) => `${v[0]}=${v[1] ?? ''}`)
-			.join('&');
+		const queries = new URLSearchParams({
+			name: name.trim(),
+			page: page.toString(),
+			limit: limit.toString()
+		});
 
 		axios
-			.get(`/api/authors?${queries}`)
+			.get(`/api/authors?${queries.toString()}`)
 			.then((resp) => {
 				newData = resp.data.data;
 				total = resp.data.meta.total;
@@ -67,7 +65,8 @@
 
 	const onSearch = () => {
 		page = 1;
-		goto(resolve(`/authors?name=${name}`));
+		const queries = new URLSearchParams({ name: name });
+		goto(resolve(`/authors?${queries.toString()}`));
 	};
 </script>
 
@@ -79,7 +78,7 @@
 
 <PortraitPage>
 	<div class="grid grid-cols-5 gap-1">
-		<div class="col-span-5">
+		<div class="col-span-5 text-xs lg:text-base">
 			0. Author List ({total.toLocaleString()})
 		</div>
 		<div class="col-span-5 flex gap-1">
@@ -101,7 +100,7 @@
 				title={formatAuthor(author.first_name, author.last_name)}
 				class="flex aspect-video items-center justify-center border-2 border-black bg-linear-to-r from-white to-blue-50 p-1 text-center lg:p-2"
 			>
-				<span class="line-clamp-2 text-sm lg:text-base">
+				<span class="line-clamp-1 text-xs sm:line-clamp-2 lg:text-base">
 					{formatAuthor(author.first_name, author.last_name)}
 				</span>
 			</a>
@@ -114,6 +113,9 @@
 
 {#each newPageData.slice(1) as newPage, i (i)}
 	<PortraitPage>
+		<div class="col-span-5 text-xs lg:text-base">
+			0. Author List ({total.toLocaleString()})
+		</div>
 		<div class="grid grid-cols-5 gap-1">
 			{#each newPage as author (author.id)}
 				<a
@@ -121,7 +123,7 @@
 					title={formatAuthor(author.first_name, author.last_name)}
 					class="flex aspect-video items-center justify-center border-2 border-black bg-linear-to-r from-white to-blue-50 p-1 text-center lg:p-2"
 				>
-					<span class="line-clamp-2 text-sm lg:text-base">
+					<span class="line-clamp-1 text-xs sm:line-clamp-2 lg:text-base">
 						{formatAuthor(author.first_name, author.last_name)}
 					</span>
 				</a>
@@ -138,4 +140,6 @@
 	<Loading class="size-5" />
 {/if}
 
-<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{#if hasMore}
+	<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{/if}
