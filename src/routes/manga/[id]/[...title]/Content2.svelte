@@ -121,7 +121,7 @@
 			</div>
 		</div>
 		<div class="border-2 border-black bg-linear-to-t from-green-100 to-white p-2">
-			<div class="text-xs text-neutral-400 lg:text-sm">Serialization</div>
+			<div class="line-clamp-1 text-xs break-all text-neutral-400 lg:text-sm">Serialization</div>
 			<div class="grid text-sm lg:text-base">
 				{#if manga.serialization.length === 0}
 					<div>-</div>
@@ -183,7 +183,9 @@
 							<div class="text-xs text-neutral-400 lg:text-sm">
 								{mangaRelations(related.relation)}
 							</div>
-							<div class="line-clamp-4 text-sm break-all lg:text-base">{related.title}</div>
+							<div class="line-clamp-3 text-xs break-all lg:line-clamp-4 lg:text-base">
+								{related.title}
+							</div>
 						</div>
 					</a>
 				</RenderIfVisible>
