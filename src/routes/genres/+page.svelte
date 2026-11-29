@@ -138,4 +138,6 @@
 	<Loading class="size-5" />
 {/if}
 
-<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{#if hasMore}
+	<InfiniteScroll {hasMore} onLoadMore={loadMore} />
+{/if}
