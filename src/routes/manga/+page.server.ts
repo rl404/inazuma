@@ -1,5 +1,5 @@
-import { env } from '$env/dynamic/private';
-import { handleAPIResponse } from '$lib/utils';
+import { error } from '@sveltejs/kit';
+import { HIBIKI_HOST } from '$app/env/private';
 import type { GenresResponse } from '../api/genres/+server';
 import type { MagazinesResponse } from '../api/magazines/+server';
 import type { PageServerLoad } from './$types';
@@ -15,13 +15,31 @@ export const config = {
 	}
 };
 
-export const load = (async () => {
+export const load: PageServerLoad = async () => {
 	const [magazineResp, genreResp] = await Promise.all([
-		await fetch(`${env.HIBIKI_HOST}/magazines?limit=-1`),
-		await fetch(`${env.HIBIKI_HOST}/genres?limit=-1`)
+		fetch(`${HIBIKI_HOST}/magazines?limit=-1`),
+		fetch(`${HIBIKI_HOST}/genres?limit=-1`)
 	]);
+
+	if (!magazineResp || !genreResp) {
+		error(500, 'internal server error');
+	}
+
+	const [magazineBody, genreBody] = (await Promise.all([
+		magazineResp.json(),
+		genreResp.json()
+	])) as [MagazinesResponse, GenresResponse];
+
+	if (!magazineResp.ok) {
+		error(magazineResp.status, magazineBody.message || magazineResp.statusText);
+	}
+
+	if (!genreResp.ok) {
+		error(genreResp.status, genreBody.message || genreResp.statusText);
+	}
+
 	return {
-		magazines: await handleAPIResponse(magazineResp),
-		genres: await handleAPIResponse(genreResp)
+		magazines: magazineBody,
+		genres: genreBody
 	};
-}) satisfies PageServerLoad;
+};

@@ -1,22 +1,23 @@
-import { error } from '@sveltejs/kit';
-import type { AxiosError } from 'axios';
 import axios from 'axios';
 import { MonthNames } from './const';
 
-export const getAxiosError = (error: Error | AxiosError): string => {
-	if (
-		!axios.isAxiosError(error) ||
-		!error.response ||
-		!error.response.data ||
-		!error.response.data.message
-	) {
-		return error.message;
-	}
-	return error.response.data.message;
+type BaseResponse = {
+	status: number;
+	message: string;
 };
 
-export const groupArr = (data: any[], n: number): any[] => {
-	const group: any[] = [];
+export const handleAxiosError = (error: unknown): string => {
+	if (axios.isAxiosError<BaseResponse>(error)) {
+		return error.response?.data?.message || error.message;
+	}
+	if (error instanceof Error) {
+		return error.message;
+	}
+	return 'internal server error';
+};
+
+export const groupArr = <T>(data: T[], n: number): T[][] => {
+	const group: T[][] = [];
 	for (let i = 0, j = 0; i < data.length; i++) {
 		if (i >= n && i % n === 0) j++;
 		group[j] = group[j] || [];
@@ -31,31 +32,26 @@ export const toDate = (str: string | null): Date | null => {
 	return new Date(str);
 };
 
-export const clickAway = (el: any): any => {
-	const handleClick = (e: MouseEvent) => {
-		if (el && !el.contains(e.target) && !e.defaultPrevented) {
-			el.dispatchEvent(new CustomEvent('clickAway', el));
-		}
-	};
+export const clickAway =
+	(fn: () => void) =>
+	(el: Node): { destroy(): void } => {
+		const handleClick = (e: MouseEvent) => {
+			if (el && e.target instanceof Node && !el.contains(e.target) && !e.defaultPrevented) {
+				fn();
+			}
+		};
 
-	document.addEventListener('click', handleClick, true);
+		document.addEventListener('click', handleClick, true);
 
-	return {
-		destroy() {
-			document.removeEventListener('click', handleClick, true);
-		}
+		return {
+			destroy() {
+				document.removeEventListener('click', handleClick, true);
+			}
+		};
 	};
-};
 
 export const formatAuthor = (first: string, last: string): string => {
 	return first === '' ? last : last === '' ? first : first + ' ' + last;
-};
-
-export const handleAPIResponse = async (resp: Response) => {
-	if (!resp) throw error(500);
-	const body = await resp.json();
-	if (!resp.ok) throw error(resp.status, body.message || resp.statusText);
-	return body;
 };
 
 export const formatMALDate = (year: number, month: number, day: number): string => {

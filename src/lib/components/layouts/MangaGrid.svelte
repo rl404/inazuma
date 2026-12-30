@@ -1,23 +1,25 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Image from '$lib/components/commons/Image.svelte';
-	import RenderIfVisible from '$lib/components/commons/RenderIfVisible.svelte';
-	import { toURL } from '$lib/utils';
-	import { NSFW } from '$lib/utils/theme';
-	import { twMerge } from 'tailwind-merge';
+	import { twMerge, type ClassNameValue } from 'tailwind-merge';
+	import Image from '#lib/components/commons/Image.svelte';
+	import RenderIfVisible from '#lib/components/commons/RenderIfVisible.svelte';
+	import { toURL } from '#lib/utils/index.ts';
+	import { NSFW } from '#lib/utils/theme.ts';
 	import type { MangaResponseData } from '../../../routes/api/manga/[id]/+server';
 
-	export let data: MangaResponseData;
+	interface Props {
+		class?: ClassNameValue;
+		data: MangaResponseData;
+	}
 
-	export { className as class };
-	let className: string = '';
-	let nsfw: boolean = false;
+	let { class: className, data }: Props = $props();
+	let nsfw = $state(false);
 
 	NSFW.subscribe((v) => (nsfw = v));
 </script>
 
-<RenderIfVisible class={twMerge('group aspect-portrait relative border-2 border-black', className)}>
-	<a href={resolve(`/manga/${data.id}/${toURL(data.title)}`)} title={data.title}>
+<RenderIfVisible class={twMerge('group relative aspect-portrait border-2 border-black', className)}>
+	<a href={resolve(`manga/${data.id}/${toURL(data.title)}`)} title={data.title}>
 		<Image
 			src={data.picture}
 			alt={data.title}

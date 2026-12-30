@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Image from '$lib/components/commons/Image.svelte';
-	import RenderIfVisible from '$lib/components/commons/RenderIfVisible.svelte';
-	import { formatMALDate, toURL } from '$lib/utils';
-	import { mangaRelations, mangaStatuses, mangaTypes } from '$lib/utils/const';
+	import Image from '#lib/components/commons/Image.svelte';
+	import RenderIfVisible from '#lib/components/commons/RenderIfVisible.svelte';
+	import { mangaRelations, mangaStatuses, mangaTypes } from '#lib/utils/const.ts';
+	import { formatMALDate, toURL } from '#lib/utils/index.ts';
 	import type { MangaResponseData } from '../../../api/manga/[id]/+server';
 
-	export let manga: MangaResponseData;
+	let { manga }: { manga: MangaResponseData } = $props();
 
 	const relationOrder = [
 		'SEQUEL',
@@ -23,12 +23,14 @@
 		'OTHER'
 	];
 
-	$: manga.related.sort((a, b) => {
-		return (
-			relationOrder.findIndex((r) => r === a.relation) -
-			relationOrder.findIndex((r) => r === b.relation)
-		);
-	});
+	let relatedManga = $derived(
+		manga.related.sort((a, b) => {
+			return (
+				relationOrder.findIndex((r) => r === a.relation) -
+				relationOrder.findIndex((r) => r === b.relation)
+			);
+		})
+	);
 </script>
 
 <div class="grid grid-cols-12 gap-1">
@@ -158,20 +160,20 @@
 
 	<div class="col-span-9">
 		<div class="grid grid-cols-2 gap-1">
-			{#if manga.related.length === 0}
+			{#if relatedManga.length === 0}
 				<div
 					class="col-span-2 border-2 border-black bg-linear-to-t from-purple-100 to-white p-2 text-center text-sm lg:text-base"
 				>
 					no related manga
 				</div>
 			{/if}
-			{#each manga.related as related (related.id)}
+			{#each relatedManga as related (related.id)}
 				<RenderIfVisible
 					class="aspect-video border-2 border-black bg-linear-to-t from-purple-100 to-white"
 				>
 					<a
 						title={related.title}
-						href={resolve(`/manga/${related.id}/${toURL(related.title)}`)}
+						href={resolve(`manga/${related.id}/${toURL(related.title)}`)}
 						class="grid h-full w-full grid-cols-3 gap-1"
 					>
 						<Image
@@ -180,7 +182,7 @@
 							class="h-full w-full bg-neutral-200 object-cover"
 						/>
 						<div class="col-span-2 p-1">
-							<div class="text-xs text-neutral-400 lg:text-sm">
+							<div class="line-clamp-1 text-[10px] text-neutral-400 lg:text-xs">
 								{mangaRelations(related.relation)}
 							</div>
 							<div class="line-clamp-3 text-xs break-all lg:line-clamp-4 lg:text-base">

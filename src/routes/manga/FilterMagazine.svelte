@@ -1,8 +1,12 @@
 <script lang="ts">
 	import type { MagazineResponseData } from '../api/magazines/[id]/+server';
 
-	export let value: string;
-	export let magazines: MagazineResponseData[];
+	interface Props {
+		value: string;
+		magazines: MagazineResponseData[];
+	}
+
+	let { value = $bindable(), magazines }: Props = $props();
 </script>
 
 <div class="grid">

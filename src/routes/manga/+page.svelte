@@ -2,50 +2,47 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page as appPage } from '$app/state';
-	import IconButton from '$lib/components/buttons/IconButton.svelte';
-	import Head from '$lib/components/commons/Head.svelte';
-	import InfiniteScroll from '$lib/components/commons/InfiniteScroll.svelte';
-	import Loading from '$lib/components/commons/Loading.svelte';
-	import SearchIcon from '$lib/components/icons/SearchIcon.svelte';
-	import TextInput from '$lib/components/inputs/TextInput.svelte';
-	import MangaGrid from '$lib/components/layouts/MangaGrid.svelte';
-	import PortraitPage from '$lib/components/pages/PortraitPage.svelte';
-	import { getAxiosError, groupArr, toDate } from '$lib/utils';
 	import axios from 'axios';
+	import IconButton from '#lib/components/buttons/IconButton.svelte';
+	import Head from '#lib/components/commons/Head.svelte';
+	import InfiniteScroll from '#lib/components/commons/InfiniteScroll.svelte';
+	import Loading from '#lib/components/commons/Loading.svelte';
+	import SearchIcon from '#lib/components/icons/SearchIcon.svelte';
+	import TextInput from '#lib/components/inputs/TextInput.svelte';
+	import MangaGrid from '#lib/components/layouts/MangaGrid.svelte';
+	import PortraitPage from '#lib/components/pages/PortraitPage.svelte';
+	import { groupArr, handleAxiosError, toDate } from '#lib/utils/index.ts';
 	import type { MangaResponseData } from '../api/manga/[id]/+server';
+	import type { MangasResponse } from '../api/manga/+server';
 	import type { MangaSearchResponse } from './+page.server';
 	import FilterButton from './FilterButton.svelte';
 	import SortButton from './SortButton.svelte';
 
-	export let data: MangaSearchResponse;
+	let { data }: { data: MangaSearchResponse } = $props();
 
-	let mangaData: MangaResponseData[] = [];
-	let newData: MangaResponseData[] = [];
-	let newPageData: MangaResponseData[][] = [];
-	let title: string = '';
-	let type: string = '';
-	let status: string = '';
-	let startDate: Date | null;
-	let endDate: Date | null;
-	let authorID: string = '';
-	let magazineID: string = '';
-	let genreID: string = '';
-	let nsfw: string = '';
-	let sort: string = '-mean';
+	let mangaData = $state<MangaResponseData[]>([]);
+	let pageData = $state<MangaResponseData[][]>([]);
+	let title = $state('');
+	let type = $state('');
+	let status = $state('');
+	let startDate = $state<Date | null>(null);
+	let endDate = $state<Date | null>(null);
+	let authorID = $state('');
+	let magazineID = $state('');
+	let genreID = $state('');
+	let nsfw = $state('');
+	let sort = $state('-mean');
 	let page: number = 1;
 	let limit: number = 25;
-	let total: number = 0;
-	let hasMore: boolean = false;
-	let loading: boolean = true;
-	let error: string = '';
-
-	$: mangaData = [...mangaData, ...newData];
-	$: newPageData = groupArr(mangaData, limit);
+	let total = $state(0);
+	let hasMore = $state(false);
+	let loading = $state(true);
+	let error = $state('');
 
 	afterNavigate(() => {
+		page = 1;
 		mangaData = [];
-		newData = [];
-		newPageData = [];
+		pageData = [];
 
 		const params = appPage.url.searchParams;
 
@@ -83,13 +80,14 @@
 		});
 
 		axios
-			.get(`/api/manga?${queries.toString()}`)
+			.get<MangasResponse>(`/api/manga?${queries.toString()}`)
 			.then((resp) => {
-				newData = resp.data.data;
 				total = resp.data.meta.total;
-				hasMore = newData.length >= limit;
+				mangaData.push(...resp.data.data);
+				pageData = groupArr(mangaData, limit);
+				hasMore = resp.data.data.length >= limit;
 			})
-			.catch((err) => (error = getAxiosError(err)))
+			.catch((err) => (error = handleAxiosError(err)))
 			.finally(() => (loading = false));
 	};
 
@@ -99,8 +97,6 @@
 	};
 
 	const onSearch = () => {
-		page = 1;
-
 		const queries = new URLSearchParams({
 			title: title,
 			type: type,
@@ -114,7 +110,7 @@
 			sort: sort
 		});
 
-		goto(resolve(`/manga?${queries.toString()}`));
+		void goto(resolve(`/manga?${queries.toString()}`));
 	};
 </script>
 
@@ -138,7 +134,7 @@
 				onEnter={onSearch}
 				onReset={onSearch}
 			/>
-			<IconButton title="search" on:click={onSearch}>
+			<IconButton title="search" onclick={onSearch}>
 				<SearchIcon class="size-4 lg:size-5" />
 			</IconButton>
 			<SortButton bind:value={sort} onSort={onSearch} />
@@ -165,7 +161,7 @@
 	</div>
 </PortraitPage>
 
-{#each newPageData.slice(1) as newPage, i (i)}
+{#each pageData.slice(1) as newPage, i (i)}
 	<PortraitPage>
 		<div class="col-span-5 text-xs lg:text-sm">
 			0. Manga List ({total.toLocaleString()})

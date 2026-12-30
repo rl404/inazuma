@@ -1,8 +1,12 @@
 <script lang="ts">
 	import type { GenreResponseData } from '../api/genres/[id]/+server';
 
-	export let value: string;
-	export let genres: GenreResponseData[];
+	interface Props {
+		value: string;
+		genres: GenreResponseData[];
+	}
+
+	let { value = $bindable(), genres }: Props = $props();
 </script>
 
 <div class="grid">

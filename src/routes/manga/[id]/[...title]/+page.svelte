@@ -1,18 +1,18 @@
 <script lang="ts">
-	import Head from '$lib/components/commons/Head.svelte';
-	import PortraitPage from '$lib/components/pages/PortraitPage.svelte';
-	import { toURL } from '$lib/utils';
-	import { NSFW } from '$lib/utils/theme';
+	import Head from '#lib/components/commons/Head.svelte';
+	import PortraitPage from '#lib/components/pages/PortraitPage.svelte';
+	import { toURL } from '#lib/utils/index.ts';
+	import { NSFW } from '#lib/utils/theme.ts';
 	import type { MangaResponse } from '../../../api/manga/[id]/+server';
 	import Content1 from './Content1.svelte';
 	import Content2 from './Content2.svelte';
 	import Cover from './Cover.svelte';
 
-	export let data: MangaResponse;
+	let { data }: { data: MangaResponse } = $props();
 
-	$: manga = data.data;
+	let manga = $derived(data.data);
 
-	let nsfw: boolean = false;
+	let nsfw = $state(false);
 
 	NSFW.subscribe((v) => (nsfw = v));
 </script>

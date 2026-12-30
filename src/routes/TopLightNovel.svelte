@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Loading from '$lib/components/commons/Loading.svelte';
-	import MangaGrid from '$lib/components/layouts/MangaGrid.svelte';
-	import { getAxiosError } from '$lib/utils';
 	import axios from 'axios';
 	import { onMount } from 'svelte';
+	import Loading from '#lib/components/commons/Loading.svelte';
+	import MangaGrid from '#lib/components/layouts/MangaGrid.svelte';
+	import { handleAxiosError } from '#lib/utils/index.ts';
 	import type { MangaResponseData } from './api/manga/[id]/+server';
+	import type { MangasResponse } from './api/manga/+server';
 
-	let data: MangaResponseData[] = [];
-	let loading: boolean = true;
-	let error: string = '';
+	let data = $state<MangaResponseData[]>([]);
+	let loading = $state(true);
+	let error = $state('');
 
 	onMount(() => {
 		axios
-			.get(`/api/manga?type=LIGHT_NOVEL&sort=-mean&limit=5`)
+			.get<MangasResponse>(`/api/manga?type=LIGHT_NOVEL&sort=-mean&limit=5`)
 			.then((resp) => (data = resp.data.data))
-			.catch((err) => (error = getAxiosError(err)))
+			.catch((err) => (error = handleAxiosError(err)))
 			.finally(() => (loading = false));
 	});
 </script>

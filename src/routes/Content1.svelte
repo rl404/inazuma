@@ -1,5 +1,5 @@
 <script lang="ts">
-	import RenderIfVisible from '$lib/components/commons/RenderIfVisible.svelte';
+	import RenderIfVisible from '#lib/components/commons/RenderIfVisible.svelte';
 	import CountAuthor from './CountAuthor.svelte';
 	import CountGenre from './CountGenre.svelte';
 	import CountMagazine from './CountMagazine.svelte';

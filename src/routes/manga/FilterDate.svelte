@@ -1,11 +1,15 @@
 <script lang="ts">
-	import XmarkIcon from '$lib/components/icons/XmarkIcon.svelte';
 	import { DateInput } from 'date-picker-svelte';
+	import XmarkIcon from '#lib/components/icons/XmarkIcon.svelte';
 
-	export let label: string;
-	export let value: Date | null;
+	interface Props {
+		label: string;
+		value: Date | null;
+	}
 
-	const onReset = () => (value = null);
+	let { label, value = $bindable() }: Props = $props();
+
+	const onclick = () => (value = null);
 </script>
 
 <div class="grid">
@@ -22,7 +26,7 @@
 			<button
 				title="clear"
 				class="absolute inset-y-0 right-1 z-10 text-red-500 hover:opacity-70"
-				on:click={onReset}
+				{onclick}
 			>
 				<XmarkIcon class="h-3 w-3" />
 			</button>

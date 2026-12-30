@@ -1,11 +1,12 @@
 <script lang="ts">
-	import Nav from '$lib/components/commons/Nav.svelte';
-	import ScrollTop from '$lib/components/commons/ScrollTop.svelte';
-	import { setGrayscale, setNSFW } from '$lib/utils/theme';
 	import { onMount } from 'svelte';
 	import '../app.css';
+	import Nav from '#lib/components/commons/Nav.svelte';
+	import ScrollTop from '#lib/components/commons/ScrollTop.svelte';
+	import { setGrayscale, setNSFW } from '#lib/utils/theme.ts';
+	import type { LayoutProps } from './$types';
 
-	let { children } = $props();
+	let { children }: LayoutProps = $props();
 
 	onMount(() => {
 		setGrayscale();

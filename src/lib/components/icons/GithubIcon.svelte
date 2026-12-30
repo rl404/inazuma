@@ -1,6 +1,11 @@
 <script lang="ts">
-	export { className as class };
-	let className: string = '';
+	import type { ClassValue } from 'svelte/elements';
+
+	interface Props {
+		class?: ClassValue;
+	}
+
+	let { class: className }: Props = $props();
 </script>
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" fill="currentColor" class={className}>

@@ -1,22 +1,21 @@
 <script lang="ts">
-	import ChevronUpIcon from '$lib/components/icons/ChevronUpIcon.svelte';
+	import ChevronUpIcon from '#lib/components/icons/ChevronUpIcon.svelte';
 
-	export let offset: number = 150;
-	let hidden: boolean = true;
+	let hidden = $state(true);
 
-	const onScroll = () => {
+	const onscroll = () => {
 		const container = document.documentElement || document.body;
 
 		if (!container) return;
 
-		if (container.scrollTop > offset) {
+		if (container.scrollTop > 150) {
 			hidden = false;
 		} else {
 			hidden = true;
 		}
 	};
 
-	const onClick = () => {
+	const onclick = () => {
 		const container = document.documentElement || document.body;
 
 		container.scroll({
@@ -26,13 +25,13 @@
 	};
 </script>
 
-<svelte:window on:scroll={onScroll} />
+<svelte:window {onscroll} />
 
-<div class="fixed right-0 bottom-0 p-4" title="scroll to top" class:hidden>
+<div class={['fixed right-0 bottom-0 p-4', { hidden }]} title="scroll to top">
 	<button
 		type="button"
 		class="rounded-full border border-black bg-white p-3 hover:opacity-70"
-		on:click={onClick}
+		{onclick}
 	>
 		<ChevronUpIcon class="size-4" />
 	</button>

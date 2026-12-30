@@ -1,15 +1,17 @@
 <script lang="ts">
-	import ImageIcon from '$lib/components/icons/ImageIcon.svelte';
 	import { onMount } from 'svelte';
-	import { twMerge } from 'tailwind-merge';
+	import { twMerge, type ClassNameValue } from 'tailwind-merge';
+	import ImageIcon from '#lib/components/icons/ImageIcon.svelte';
 
-	export let src: string;
-	export let alt: string;
-	export { className as class };
-	let className: string;
+	interface Props {
+		class?: ClassNameValue;
+		src: string;
+		alt: string;
+	}
 
-	let loading = true;
-	let error = false;
+	let { class: className, src, alt }: Props = $props();
+	let loading = $state(true);
+	let error = $state(false);
 
 	onMount(() => {
 		if (src === '') return;
@@ -51,5 +53,5 @@
 		{alt}
 	</div>
 {:else}
-	<img {src} {alt} class={className} />
+	<img {src} {alt} class={twMerge(className)} />
 {/if}

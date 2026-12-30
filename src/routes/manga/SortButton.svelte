@@ -1,10 +1,15 @@
 <script lang="ts">
-	import IconButton from '$lib/components/buttons/IconButton.svelte';
-	import SortIcon from '$lib/components/icons/SortIcon.svelte';
-	import { clickAway } from '$lib/utils';
+	import { fromAction } from 'svelte/attachments';
+	import IconButton from '#lib/components/buttons/IconButton.svelte';
+	import SortIcon from '#lib/components/icons/SortIcon.svelte';
+	import { clickAway } from '#lib/utils/index.ts';
 
-	export let value: string;
-	export let onSort: () => void;
+	interface Props {
+		value: string;
+		onSort: () => void;
+	}
+
+	let { value = $bindable(), onSort }: Props = $props();
 
 	const sorts = [
 		{ label: 'Title ASC', value: 'title' },
@@ -23,20 +28,24 @@
 		{ label: 'Start Date DESC', value: '-start_date' }
 	];
 
-	let show: boolean = false;
+	let show = $state(false);
 
-	const onToggle = () => (show = !show);
+	const onToggle = () => {
+		show = !show;
+	};
 
-	const onHide = () => (show = false);
+	const onHide = () => {
+		show = false;
+	};
 
-	const onChange = () => {
+	const onchange = () => {
 		onHide();
 		onSort();
 	};
 </script>
 
-<div class="relative" use:clickAway on:clickAway={onHide}>
-	<IconButton title="sort" on:click={onToggle}>
+<div class="relative" {@attach fromAction(clickAway(onHide))}>
+	<IconButton title="sort" onclick={onToggle}>
 		<SortIcon class="size-4 lg:size-5" />
 	</IconButton>
 	{#if show}
@@ -45,7 +54,7 @@
 		>
 			{#each sorts as sort (sort.value)}
 				<label>
-					<input type="radio" bind:group={value} value={sort.value} on:change={onChange} />
+					<input type="radio" bind:group={value} value={sort.value} {onchange} />
 					{sort.label}
 				</label>
 			{/each}
