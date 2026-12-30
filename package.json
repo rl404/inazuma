@@ -35,7 +35,7 @@
 		"svelte-check": "^4.7.8",
 		"tailwind-merge": "^3.7.3",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^6.0.3",
+		"typescript": "^7.0.0",
 		"typescript-eslint": "^8.72.2",
 		"vite": "^8.3.8"
 	},
