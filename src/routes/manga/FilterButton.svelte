@@ -1,8 +1,9 @@
 <script lang="ts">
-	import IconButton from '$lib/components/buttons/IconButton.svelte';
-	import Border from '$lib/components/commons/Border.svelte';
-	import FilterIcon from '$lib/components/icons/FilterIcon.svelte';
-	import { clickAway } from '$lib/utils';
+	import { fromAction } from 'svelte/attachments';
+	import IconButton from '#lib/components/buttons/IconButton.svelte';
+	import Border from '#lib/components/commons/Border.svelte';
+	import FilterIcon from '#lib/components/icons/FilterIcon.svelte';
+	import { clickAway } from '#lib/utils/index.ts';
 	import type { GenreResponseData } from '../api/genres/[id]/+server';
 	import type { MagazineResponseData } from '../api/magazines/[id]/+server';
 	import FilterAuthor from './FilterAuthor.svelte';
@@ -13,24 +14,44 @@
 	import FilterStatus from './FilterStatus.svelte';
 	import FilterType from './FilterType.svelte';
 
-	export let magazines: MagazineResponseData[];
-	export let genres: GenreResponseData[];
-	export let type: string;
-	export let status: string;
-	export let startDate: Date | null;
-	export let endDate: Date | null;
-	export let authorID: string;
-	export let magazineID: string;
-	export let genreID: string;
-	export let nsfw: string;
-	export let onSubmit: () => void;
+	interface Props {
+		magazines: MagazineResponseData[];
+		genres: GenreResponseData[];
+		type: string;
+		status: string;
+		startDate: Date | null;
+		endDate: Date | null;
+		authorID: string;
+		magazineID: string;
+		genreID: string;
+		nsfw: string;
+		onSubmit: () => void;
+	}
 
-	let authorName: string = '';
-	let show: boolean = false;
+	let {
+		magazines,
+		genres,
+		type = $bindable(),
+		status = $bindable(),
+		startDate = $bindable(),
+		endDate = $bindable(),
+		authorID = $bindable(),
+		magazineID = $bindable(),
+		genreID = $bindable(),
+		nsfw = $bindable(),
+		onSubmit
+	}: Props = $props();
 
-	const onToggle = () => (show = !show);
+	let authorName = $state('');
+	let show = $state(false);
 
-	const onHide = () => (show = false);
+	const onToggle = () => {
+		show = !show;
+	};
+
+	const onHide = () => {
+		show = false;
+	};
 
 	const onClick = () => {
 		onHide();
@@ -49,8 +70,8 @@
 	};
 </script>
 
-<div class="relative" use:clickAway on:clickAway={onHide}>
-	<IconButton title="filter" on:click={onToggle}>
+<div class="relative" {@attach fromAction(clickAway(onHide))}>
+	<IconButton title="filter" onclick={onToggle}>
 		<FilterIcon class="size-4 lg:size-5" />
 	</IconButton>
 	{#if show}
@@ -84,12 +105,16 @@
 			<Border class="col-span-6" />
 			<button
 				class="col-span-3 border border-black bg-white hover:bg-neutral-200"
-				on:click={onReset}>Reset</button
+				onclick={onReset}
 			>
+				Reset
+			</button>
 			<button
 				class="col-span-3 border border-black bg-white hover:bg-neutral-200"
-				on:click={onClick}>Submit</button
+				onclick={onClick}
 			>
+				Submit
+			</button>
 		</div>
 	{/if}
 </div>

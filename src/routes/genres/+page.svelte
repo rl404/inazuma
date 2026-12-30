@@ -2,35 +2,32 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page as appPage } from '$app/state';
-	import IconButton from '$lib/components/buttons/IconButton.svelte';
-	import Head from '$lib/components/commons/Head.svelte';
-	import InfiniteScroll from '$lib/components/commons/InfiniteScroll.svelte';
-	import Loading from '$lib/components/commons/Loading.svelte';
-	import SearchIcon from '$lib/components/icons/SearchIcon.svelte';
-	import TextInput from '$lib/components/inputs/TextInput.svelte';
-	import PortraitPage from '$lib/components/pages/PortraitPage.svelte';
-	import { getAxiosError, groupArr } from '$lib/utils';
 	import axios from 'axios';
+	import IconButton from '#lib/components/buttons/IconButton.svelte';
+	import Head from '#lib/components/commons/Head.svelte';
+	import InfiniteScroll from '#lib/components/commons/InfiniteScroll.svelte';
+	import Loading from '#lib/components/commons/Loading.svelte';
+	import SearchIcon from '#lib/components/icons/SearchIcon.svelte';
+	import TextInput from '#lib/components/inputs/TextInput.svelte';
+	import PortraitPage from '#lib/components/pages/PortraitPage.svelte';
+	import { groupArr, handleAxiosError } from '#lib/utils/index.ts';
 	import type { GenreResponseData } from '../api/genres/[id]/+server';
+	import type { GenresResponse } from '../api/genres/+server';
 
-	let data: GenreResponseData[] = [];
-	let newData: GenreResponseData[] = [];
-	let newPageData: GenreResponseData[][] = [];
-	let name: string = '';
+	let data = $state<GenreResponseData[]>([]);
+	let pageData = $state<GenreResponseData[][]>([]);
+	let name = $state('');
 	let page: number = 1;
 	let limit: number = 55;
-	let total: number = 0;
-	let hasMore: boolean = false;
-	let loading: boolean = true;
-	let error: string = '';
-
-	$: data = [...data, ...newData];
-	$: newPageData = groupArr(data, limit);
+	let total = $state(0);
+	let hasMore = $state(false);
+	let loading = $state(true);
+	let error = $state('');
 
 	afterNavigate(() => {
+		page = 1;
 		data = [];
-		newData = [];
-		newPageData = [];
+		pageData = [];
 
 		const params = appPage.url.searchParams;
 		name = params.get('name') || '';
@@ -48,13 +45,14 @@
 		});
 
 		axios
-			.get(`/api/genres?${queries.toString()}`)
+			.get<GenresResponse>(`/api/genres?${queries.toString()}`)
 			.then((resp) => {
-				newData = resp.data.data;
 				total = resp.data.meta.total;
-				hasMore = newData.length >= limit;
+				data.push(...resp.data.data);
+				pageData = groupArr(data, limit);
+				hasMore = resp.data.data.length >= limit;
 			})
-			.catch((err) => (error = getAxiosError(err)))
+			.catch((err) => (error = handleAxiosError(err)))
 			.finally(() => (loading = false));
 	};
 
@@ -64,9 +62,8 @@
 	};
 
 	const onSearch = () => {
-		page = 1;
 		const queries = new URLSearchParams({ name: name });
-		goto(resolve(`/genres?${queries.toString()}`));
+		void goto(resolve(`/genres?${queries.toString()}`));
 	};
 </script>
 
@@ -90,7 +87,7 @@
 				onEnter={onSearch}
 				onReset={onSearch}
 			/>
-			<IconButton title="search" on:click={onSearch}>
+			<IconButton title="search" onclick={onSearch}>
 				<SearchIcon class="size-4 lg:size-5" />
 			</IconButton>
 		</div>
@@ -111,7 +108,7 @@
 	</div>
 </PortraitPage>
 
-{#each newPageData.slice(1) as newPage, i (i)}
+{#each pageData.slice(1) as newPage, i (i)}
 	<PortraitPage>
 		<div class="grid grid-cols-5 gap-1">
 			<div class="col-span-5 text-xs lg:text-base">

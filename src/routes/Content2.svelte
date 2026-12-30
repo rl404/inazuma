@@ -1,5 +1,5 @@
 <script lang="ts">
-	import RenderIfVisible from '$lib/components/commons/RenderIfVisible.svelte';
+	import RenderIfVisible from '#lib/components/commons/RenderIfVisible.svelte';
 	import TopFavorite from './TopFavorite.svelte';
 	import TopLightNovel from './TopLightNovel.svelte';
 	import TopOneShot from './TopOneShot.svelte';

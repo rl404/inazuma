@@ -1,5 +1,5 @@
 <script lang="ts">
-	import RenderIfVisible from '$lib/components/commons/RenderIfVisible.svelte';
+	import RenderIfVisible from '#lib/components/commons/RenderIfVisible.svelte';
 	import NewRelease from './NewRelease.svelte';
 </script>
 

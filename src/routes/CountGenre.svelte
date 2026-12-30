@@ -1,19 +1,20 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Loading from '$lib/components/commons/Loading.svelte';
-	import { getAxiosError } from '$lib/utils';
 	import axios from 'axios';
 	import { onMount } from 'svelte';
+	import Loading from '#lib/components/commons/Loading.svelte';
+	import { handleAxiosError } from '#lib/utils/index.ts';
+	import type { GenresResponse } from './api/genres/+server';
 
-	let data: number = 0;
-	let loading: boolean = true;
-	let error: string = '';
+	let data = $state(0);
+	let loading = $state(true);
+	let error = $state('');
 
 	onMount(() => {
 		axios
-			.get(`/api/genres?limit=0`)
+			.get<GenresResponse>(`/api/genres?limit=0`)
 			.then((resp) => (data = resp.data.meta.total))
-			.catch((err) => (error = getAxiosError(err)))
+			.catch((err) => (error = handleAxiosError(err)))
 			.finally(() => (loading = false));
 	});
 </script>

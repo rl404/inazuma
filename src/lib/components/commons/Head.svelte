@@ -1,9 +1,7 @@
 <script lang="ts">
 	import Analytics from './Analytics.svelte';
 
-	export let title = 'Home';
-	export let description = '';
-	export let image = '';
+	let { title = 'Home', description = '', image = '' } = $props();
 </script>
 
 <svelte:head>

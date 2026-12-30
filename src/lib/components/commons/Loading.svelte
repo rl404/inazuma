@@ -1,9 +1,12 @@
 <script lang="ts">
-	import SpinnerIcon from '$lib/components/icons/SpinnerIcon.svelte';
-	import { twMerge } from 'tailwind-merge';
+	import { twMerge, type ClassNameValue } from 'tailwind-merge';
+	import SpinnerIcon from '#lib/components/icons/SpinnerIcon.svelte';
 
-	export { className as class };
-	let className: string = '';
+	interface Props {
+		class?: ClassNameValue;
+	}
+
+	let { class: className }: Props = $props();
 </script>
 
 <SpinnerIcon class={twMerge('animate-spin fill-black text-neutral-200', className)} />

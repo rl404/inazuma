@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { mangaStatuses } from '$lib/utils/const';
+	import { mangaStatuses } from '#lib/utils/const.ts';
 
-	export let value: string;
+	let { value = $bindable() }: { value: string } = $props();
 
 	const statuses = ['FINISHED', 'RELEASING', 'NOT_YET', 'HIATUS', 'DISCONTINUED'];
 </script>

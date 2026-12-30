@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Head from '$lib/components/commons/Head.svelte';
-	import PortraitPage from '$lib/components/pages/PortraitPage.svelte';
+	import Head from '#lib/components/commons/Head.svelte';
+	import PortraitPage from '#lib/components/pages/PortraitPage.svelte';
 	import Content1 from './Content1.svelte';
 	import Content2 from './Content2.svelte';
 	import Content3 from './Content3.svelte';

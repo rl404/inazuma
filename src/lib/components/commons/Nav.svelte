@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import GithubIcon from '$lib/components/icons/GithubIcon.svelte';
-	import PaletteIcon from '$lib/components/icons/PaletteIcon.svelte';
-	import SearchIcon from '$lib/components/icons/SearchIcon.svelte';
-	import { NSFW, toggleGrayscale, toggleNSFW } from '$lib/utils/theme';
 	import { twMerge } from 'tailwind-merge';
+	import GithubIcon from '#lib/components/icons/GithubIcon.svelte';
+	import PaletteIcon from '#lib/components/icons/PaletteIcon.svelte';
+	import SearchIcon from '#lib/components/icons/SearchIcon.svelte';
+	import { NSFW, toggleGrayscale, toggleNSFW } from '#lib/utils/theme.ts';
 	import Image from './Image.svelte';
 
-	let nsfw: boolean = false;
+	let nsfw = $state(false);
 
 	NSFW.subscribe((v) => (nsfw = v));
 </script>
@@ -28,7 +28,7 @@
 			<button
 				title="toggle grayscale"
 				class="rounded-full border border-black bg-white p-2 transition-opacity hover:opacity-70"
-				on:click={toggleGrayscale}
+				onclick={toggleGrayscale}
 			>
 				<PaletteIcon class="size-6" />
 			</button>
@@ -38,7 +38,7 @@
 					'rounded-full border border-black bg-white p-2 font-bold transition-opacity hover:opacity-70',
 					!nsfw && 'line-through'
 				)}
-				on:click={toggleNSFW}
+				onclick={toggleNSFW}
 			>
 				18+
 			</button>

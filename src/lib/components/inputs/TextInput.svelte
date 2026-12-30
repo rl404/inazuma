@@ -1,21 +1,31 @@
 <script lang="ts">
-	import XmarkIcon from '$lib/components/icons/XmarkIcon.svelte';
-	import { twMerge } from 'tailwind-merge';
+	import { twMerge, type ClassNameValue } from 'tailwind-merge';
+	import XmarkIcon from '#lib/components/icons/XmarkIcon.svelte';
 
-	export let value: string = '';
-	export let placeholder: string = '';
-	export let inputClass: string = '';
-	export let onEnter: () => void;
-	export let onReset: () => void;
-	export { className as class };
-	let className: string = '';
+	interface Props {
+		class?: ClassNameValue;
+		value: string;
+		placeholder: string;
+		inputClass?: ClassNameValue;
+		onEnter: () => void;
+		onReset: () => void;
+	}
 
-	const onKeypress = (e: KeyboardEvent) => {
+	let {
+		class: className,
+		value = $bindable(''),
+		placeholder = '',
+		inputClass = '',
+		onEnter,
+		onReset
+	}: Props = $props();
+
+	const onkeypress = (e: KeyboardEvent) => {
 		if (e.key !== 'Enter') return;
 		onEnter();
 	};
 
-	const resetValue = () => {
+	const onclick = () => {
 		value = '';
 		onReset();
 	};
@@ -27,14 +37,14 @@
 		type="text"
 		class={twMerge('w-full border-2 border-black pr-9 pl-1 focus:outline-none', inputClass)}
 		bind:value
-		on:keypress={onKeypress}
+		{onkeypress}
 	/>
 
 	{#if value !== ''}
 		<button
 			title="clear search"
 			class="absolute inset-y-0 right-1 text-red-500 hover:opacity-70"
-			on:click={resetValue}
+			{onclick}
 		>
 			<XmarkIcon class="size-5" />
 		</button>

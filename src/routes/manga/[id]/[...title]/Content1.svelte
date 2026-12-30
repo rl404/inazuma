@@ -3,10 +3,14 @@
 	import type { MangaResponseData } from '../../../api/manga/[id]/+server';
 	import Pictures from './Pictures.svelte';
 
-	export let manga: MangaResponseData;
-	export let nsfw: boolean;
+	interface Props {
+		manga: MangaResponseData;
+		nsfw: boolean;
+	}
 
-	$: tabs = [
+	let { manga, nsfw }: Props = $props();
+
+	let tabs = $derived([
 		{
 			label: 'Synopsis',
 			content: manga.synopsis !== '' ? manga.synopsis : 'no synopsis'
@@ -15,9 +19,9 @@
 			label: 'Background',
 			content: manga.background !== '' ? manga.background : 'no background'
 		}
-	];
+	]);
 
-	let tabI: number = 0;
+	let tabI = $state(0);
 
 	const changeTab = (i: number) => (tabI = i);
 </script>
@@ -61,7 +65,7 @@
 					'border-2 border-black px-2 transition-colors hover:bg-red-200 hover:text-black',
 					i === tabI && 'bg-red-500 text-white'
 				)}
-				on:click={() => changeTab(i)}
+				onclick={() => changeTab(i)}
 			>
 				{tab.label}
 			</button>

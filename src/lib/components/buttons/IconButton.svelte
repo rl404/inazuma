@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { twMerge } from 'tailwind-merge';
+	import type { Snippet } from 'svelte';
+	import { twMerge, type ClassNameValue } from 'tailwind-merge';
 
-	export let title = '';
-	export { className as class };
-	let className: string = '';
+	interface Props {
+		class?: ClassNameValue;
+		children: Snippet;
+		title: string;
+		onclick: () => void;
+	}
+
+	let { class: className, children, title = '', onclick = () => {} }: Props = $props();
 </script>
 
 <button
@@ -12,7 +18,7 @@
 		'inline-flex items-center border-2 border-black bg-white p-1 hover:bg-neutral-200',
 		className
 	)}
-	on:click
+	{onclick}
 >
-	<slot />
+	{@render children()}
 </button>

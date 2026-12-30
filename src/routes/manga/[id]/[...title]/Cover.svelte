@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Image from '$lib/components/commons/Image.svelte';
-	import { toURL } from '$lib/utils';
-	import { MAL_HOST } from '$lib/utils/const';
 	import { twMerge } from 'tailwind-merge';
+	import Image from '#lib/components/commons/Image.svelte';
+	import { MAL_HOST } from '#lib/utils/const.ts';
+	import { toURL } from '#lib/utils/index.ts';
 	import type { MangaResponseData } from '../../../api/manga/[id]/+server';
 
-	export let manga: MangaResponseData;
-	export let nsfw: boolean;
+	interface Props {
+		manga: MangaResponseData;
+		nsfw: boolean;
+	}
+
+	let { manga, nsfw }: Props = $props();
 </script>
 
 <div class="group h-full w-full">
@@ -25,7 +29,7 @@
 			href="{MAL_HOST}/manga/{manga.id}/{toURL(manga.title)}"
 			target="_blank"
 			rel="external"
-			class="text-shadow text-xl font-bold shadow-white lg:text-3xl"
+			class="text-xl font-bold shadow-white text-shadow lg:text-3xl"
 		>
 			{manga.title}
 		</a>
@@ -36,7 +40,7 @@
 			<a
 				title={author.role}
 				href={resolve(`/manga?author_id=${author.id}`)}
-				class="text-shadow font-bold shadow-white lg:text-lg"
+				class="font-bold shadow-white text-shadow lg:text-lg"
 			>
 				{author.name}
 			</a>
@@ -47,7 +51,7 @@
 		{#each manga.serialization as magazine (magazine.id)}
 			<a
 				href={resolve(`/manga?magazine_id=${magazine.id}`)}
-				class="text-shadow font-bold shadow-white lg:text-lg"
+				class="font-bold shadow-white text-shadow lg:text-lg"
 			>
 				{magazine.name}
 			</a>

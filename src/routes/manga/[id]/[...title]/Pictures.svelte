@@ -1,15 +1,20 @@
 <script lang="ts">
-	import Image from '$lib/components/commons/Image.svelte';
-	import ChevronLeftIcon from '$lib/components/icons/ChevronLeftIcon.svelte';
-	import ChevronRightIcon from '$lib/components/icons/ChevronRightIcon.svelte';
 	import { twMerge } from 'tailwind-merge';
+	import Image from '#lib/components/commons/Image.svelte';
+	import ChevronLeftIcon from '#lib/components/icons/ChevronLeftIcon.svelte';
+	import ChevronRightIcon from '#lib/components/icons/ChevronRightIcon.svelte';
 	import type { MangaResponseData } from '../../../api/manga/[id]/+server';
 
-	export let manga: MangaResponseData;
-	export let nsfw: boolean;
+	interface Props {
+		manga: MangaResponseData;
+		nsfw: boolean;
+	}
 
-	$: pictures = [...new Set([manga.picture, ...manga.pictures])];
-	let i: number = 0;
+	let { manga, nsfw }: Props = $props();
+
+	let pictures = $derived([...new Set([manga.picture, ...manga.pictures])]);
+
+	let i = $state(0);
 
 	const prev = () => {
 		if (i === 0) {
@@ -47,14 +52,14 @@
 		<button
 			title="previous picture"
 			class="absolute bottom-1 left-1 rounded-full border border-black bg-white p-1 hover:bg-red-200"
-			on:click={prev}
+			onclick={prev}
 		>
 			<ChevronLeftIcon class="size-3 lg:size-5" />
 		</button>
 		<button
 			title="next picture"
 			class="absolute right-1 bottom-1 rounded-full border border-black bg-white p-1 hover:bg-red-200"
-			on:click={next}
+			onclick={next}
 		>
 			<ChevronRightIcon class="size-3 lg:size-5" />
 		</button>

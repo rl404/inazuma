@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Border from '$lib/components/commons/Border.svelte';
-	import Image from '$lib/components/commons/Image.svelte';
+	import Border from '#lib/components/commons/Border.svelte';
+	import Image from '#lib/components/commons/Image.svelte';
 </script>
 
 <Image
@@ -10,7 +10,7 @@
 />
 
 <div class="absolute top-0 left-0 flex h-full w-full items-center justify-center">
-	<div class="text-shadow grid text-center shadow-white">
+	<div class="grid text-center shadow-white text-shadow">
 		<h1 class="text-4xl font-bold lg:text-5xl">INAZUMA</h1>
 		<Border />
 		<h2>Manga data in manga style</h2>

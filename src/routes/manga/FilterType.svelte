@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { mangaTypes } from '$lib/utils/const';
+	import { mangaTypes } from '#lib/utils/const.ts';
 
-	export let value: string;
+	let { value = $bindable() }: { value: string } = $props();
 
 	const types = [
 		'MANGA',

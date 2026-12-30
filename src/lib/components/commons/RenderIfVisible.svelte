@@ -1,11 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import type { ClassValue } from 'svelte/elements';
+	import { onMount, type Snippet } from 'svelte';
 
-	export { className as class };
-	let className = '';
+	interface Props {
+		class?: ClassValue;
+		children: Snippet;
+	}
 
-	let done: boolean = false;
-	let isVisible: boolean = false;
+	let { class: className, children }: Props = $props();
+
+	let done = $state(false);
+	let isVisible = $state(false);
 	let element: HTMLElement;
 
 	onMount(() => {
@@ -26,6 +31,6 @@
 
 <div class={className} bind:this={element}>
 	{#if isVisible || done}
-		<slot />
+		{@render children()}
 	{/if}
 </div>
