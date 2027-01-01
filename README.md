@@ -20,7 +20,7 @@ _Inazuma_ is a simple website to view manga data from [MyAnimeList](https://myan
    ```
 
 2. Rename `.env.example` to `.env` and modify the value according to your setup.
-3. Install depedencies.
+3. Install dependencies.
 
    ```sh
    npm i
